@@ -8,6 +8,7 @@ package(
 )
 
 load(":define_modules.bzl", "define_modules")
+load("//build:somc.bzl", "SOMC_VARIANTS")
 
 define_modules("pineapple", "consolidate")
 
@@ -40,3 +41,6 @@ define_modules("monaco", "perf")
 define_modules("parrot", "consolidate")
 
 define_modules("parrot", "gki")
+
+# Sony platforms (//build:somc.bzl)
+[define_modules(t, v) for (t, v) in SOMC_VARIANTS]

@@ -9,6 +9,7 @@ load(
     "kernel_module",
     "kernel_modules_install",
 )
+load("//build:somc.bzl", "KERNEL")
 
 def define_modules(target, variant):
     kernel_build_variant = "{}_{}".format(target, variant)
@@ -18,8 +19,8 @@ def define_modules(target, variant):
 
     ddk_module(
         name = "{}_frpc-adsprpc".format(kernel_build_variant),
-        kernel_build = "//msm-kernel:{}".format(kernel_build_variant),
-        deps = ["//msm-kernel:all_headers"],
+        kernel_build = "{}:{}".format(KERNEL, kernel_build_variant),
+        deps = [KERNEL + ":all_headers"],
         srcs = [
             "dsp/fastrpc.c",
             "dsp/fastrpc_rpmsg.c",
@@ -40,10 +41,21 @@ def define_modules(target, variant):
 
     ddk_module(
         name = "{}_cdsp-loader".format(kernel_build_variant),
-        kernel_build = "//msm-kernel:{}".format(kernel_build_variant),
-        deps = ["//msm-kernel:all_headers"],
+        kernel_build = "{}:{}".format(KERNEL, kernel_build_variant),
+        deps = [KERNEL + ":all_headers"],
         srcs = ["dsp/cdsp-loader.c"],
         out = "cdsp-loader.ko",
+    )
+
+    # All modules of the variant, e.g. for the ext_modules of the Sony
+    # kernels (msm-kernel/somc).
+    native.filegroup(
+        name = "{}_dsp".format(kernel_build_variant),
+        srcs = [
+            ":{}_frpc-adsprpc".format(kernel_build_variant),
+            ":{}_cdsp-loader".format(kernel_build_variant),
+        ],
+        visibility = ["//visibility:public"],
     )
 
     copy_to_dist_dir(
